@@ -1,0 +1,7 @@
+---
+fixes:
+  - |
+    Fixed :meth:`.StatePreparation.inverse` raising a :class:`.QiskitError` for a
+    :class:`.StatePreparation` built from an unnormalized vector with ``normalize=True``.
+    The inverse now keeps the ``normalize`` setting of the original gate.
+    Fixed `#17844 <https://github.com/Qiskit/qiskit/issues/17844>`__.
