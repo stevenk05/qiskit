@@ -1,0 +1,6 @@
+---
+fixes:
+  - |
+    Fixed :meth:`.StagedPassManager.run` ignoring its ``property_set`` argument. The passes in
+    the stages now start from the given property set, as with :meth:`.PassManager.run`.
+    Fixed `#17848 <https://github.com/Qiskit/qiskit/issues/17848>`__.

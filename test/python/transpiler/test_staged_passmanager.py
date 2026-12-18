@@ -17,7 +17,9 @@ from unittest.mock import patch
 
 from ddt import data, ddt
 
+from qiskit.circuit import QuantumCircuit
 from qiskit.transpiler import PassManager, StagedPassManager
+from qiskit.transpiler.basepasses import AnalysisPass
 from qiskit.transpiler.exceptions import TranspilerError
 from qiskit.transpiler.passes import Optimize1qGates, Depth, BasicSwap, BasisTranslator
 from qiskit.circuit.library.standard_gates.equivalence_library import (
@@ -156,3 +158,17 @@ class TestStagedPassManager(QiskitTestCase):
         with patch(mock_target, spec=True) as mock:
             _ = spm[0]
             mock.assert_called_once()
+
+    def test_initial_property_set(self):
+        """Test that ``run`` passes the ``property_set`` argument to the passes in the stages."""
+
+        class Analyse(AnalysisPass):
+            def run(self, dag):
+                self.property_set["output"] = self.property_set["input"]
+
+        spm = StagedPassManager(stages=["init"], init=PassManager([Analyse()]))
+        spm.run(QuantumCircuit(1), property_set={"input": 7})
+        self.assertEqual(spm.property_set["output"], 7)
+
+        spm.run(QuantumCircuit(1), property_set={"input": 8})
+        self.assertEqual(spm.property_set["output"], 8)
