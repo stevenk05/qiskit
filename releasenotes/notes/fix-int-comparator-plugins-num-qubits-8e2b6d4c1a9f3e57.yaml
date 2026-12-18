@@ -1,0 +1,10 @@
+---
+fixes:
+  - |
+    Fixed the ``"noaux"`` (:class:`.IntComparatorSynthesisNoAux`) and ``"twos"``
+    (:class:`.IntComparatorSynthesis2s`) high-level synthesis plugins for
+    :class:`.IntegerComparatorGate`, which raised an ``AttributeError`` because they
+    read a ``num_state_qubits`` attribute that the gate does not have. They now
+    derive the number of state qubits from the gate's ``num_qubits``, as the default
+    plugin already did.
+    Fixed `#17846 <https://github.com/Qiskit/qiskit/issues/17846>`__.

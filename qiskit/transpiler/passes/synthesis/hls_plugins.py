@@ -1793,8 +1793,9 @@ class IntComparatorSynthesisNoAux(HighLevelSynthesisPlugin):
     """A potentially exponentially expensive comparison w/o auxiliary qubits."""
 
     def run(self, high_level_object, coupling_map=None, target=None, qubits=None, **options):
+        num_state_qubits = high_level_object.num_qubits - 1
         return synth_integer_comparator_greedy(
-            high_level_object.num_state_qubits, high_level_object.value, high_level_object.geq
+            num_state_qubits, high_level_object.value, high_level_object.geq
         )
 
 
@@ -1802,12 +1803,13 @@ class IntComparatorSynthesis2s(HighLevelSynthesisPlugin):
     """An integer comparison based on 2s complement."""
 
     def run(self, high_level_object, coupling_map=None, target=None, qubits=None, **options):
-        num_aux = high_level_object.num_state_qubits - 1
+        num_state_qubits = high_level_object.num_qubits - 1
+        num_aux = num_state_qubits - 1
         if options.get("num_clean_ancillas", 0) < num_aux:
             return None
 
         return synth_integer_comparator_2s(
-            high_level_object.num_state_qubits, high_level_object.value, high_level_object.geq
+            num_state_qubits, high_level_object.value, high_level_object.geq
         )
 
 

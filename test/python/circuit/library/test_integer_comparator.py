@@ -18,9 +18,10 @@ from ddt import ddt, data, unpack
 
 from qiskit import transpile
 from qiskit.circuit import QuantumCircuit
-from qiskit.circuit.library import IntegerComparator
+from qiskit.circuit.library import IntegerComparator, IntegerComparatorGate
 from qiskit.synthesis.arithmetic import synth_integer_comparator_2s, synth_integer_comparator_greedy
 from qiskit.quantum_info import Statevector
+from qiskit.transpiler.passes import HighLevelSynthesis, HLSConfig
 from test import QiskitTestCase
 
 
@@ -76,6 +77,42 @@ class TestIntegerComparator(QiskitTestCase):
                     comp = constructor(num_state_qubits, value, geq=geq)
 
                 self.assertComparisonIsCorrect(comp, num_state_qubits, value, geq)
+
+    @data(
+        [1, 0, True],
+        [2, -1, True],
+        [3, 5, True],
+        [3, 2, True],
+        [3, 2, False],
+        [4, 6, False],
+    )
+    @unpack
+    def test_gate_synthesis_plugins(self, num_state_qubits, value, geq):
+        """Test each IntegerComparatorGate synthesis plugin gives a correct comparison."""
+        gate = IntegerComparatorGate(num_state_qubits, value, geq=geq)
+        # enough idle qubits for the plugins that need clean auxiliary qubits
+        num_qubits = 2 * num_state_qubits
+
+        for plugin in ["default", "noaux", "twos"]:
+            with self.subTest(plugin=plugin):
+                circuit = QuantumCircuit(num_qubits)
+                circuit.append(gate, range(gate.num_qubits))
+
+                hls = HighLevelSynthesis(hls_config=HLSConfig(IntComp=[plugin]))
+                synthesized = hls(circuit)
+
+                self.assertNotIn("IntComp", synthesized.count_ops())
+                self.assertComparisonIsCorrect(synthesized.to_gate(), num_state_qubits, value, geq)
+
+    def test_twos_plugin_needs_auxiliary_qubits(self):
+        """Test the twos plugin does not apply without enough clean auxiliary qubits."""
+        gate = IntegerComparatorGate(3, 2)
+        circuit = QuantumCircuit(gate.num_qubits)
+        circuit.append(gate, circuit.qubits)
+
+        hls = HighLevelSynthesis(hls_config=HLSConfig(IntComp=["twos"]))
+        synthesized = hls(circuit)
+        self.assertEqual(synthesized.count_ops(), {"IntComp": 1})
 
     def test_mutability(self):
         """Test changing the arguments of the comparator."""
