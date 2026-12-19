@@ -3327,7 +3327,7 @@ impl PyDAGCircuit {
             })
             .collect();
         for a in ancestors {
-            self.inner.dag.remove_node(a);
+            self.inner.remove_node_and_untrack(a);
         }
     }
 
@@ -3343,7 +3343,7 @@ impl PyDAGCircuit {
             })
             .collect();
         for d in descendants {
-            self.inner.dag.remove_node(d);
+            self.inner.remove_node_and_untrack(d);
         }
     }
 
@@ -3365,7 +3365,7 @@ impl PyDAGCircuit {
             .filter(|node_id| !ancestors.contains(node_id))
             .collect();
         for na in non_ancestors {
-            self.inner.dag.remove_node(na);
+            self.inner.remove_node_and_untrack(na);
         }
     }
 
@@ -3387,7 +3387,7 @@ impl PyDAGCircuit {
             .filter(|node_id| !descendants.contains(node_id))
             .collect();
         for nd in non_descendants {
-            self.inner.dag.remove_node(nd);
+            self.inner.remove_node_and_untrack(nd);
         }
     }
 
@@ -5358,6 +5358,15 @@ impl DAGCircuit {
     #[inline]
     fn untrack_instruction(&mut self, inst: &PackedInstruction) {
         untrack_instruction(inst, &mut self.op_names, &mut self.blocks)
+    }
+
+    /// Remove a node without reconnecting its wires, updating the name-count and blocks tracking
+    /// information if it is an operation node.
+    #[cfg(feature = "py")]
+    fn remove_node_and_untrack(&mut self, node: NodeIndex) {
+        if let Some(NodeType::Operation(packed)) = self.dag.remove_node(node) {
+            self.untrack_instruction(&packed);
+        }
     }
     /// Unrtack an instruction from the [DAGCircuit] by node index.  This updates the name-count and
     /// blocks tracking information.

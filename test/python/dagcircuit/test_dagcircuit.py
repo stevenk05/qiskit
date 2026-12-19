@@ -890,6 +890,27 @@ class TestDagNodeSelection(DAGTest):
         self.clbit1 = creg[1]
         self.condition = (creg, 3)
 
+    def test_remove_of_methods_update_count_ops(self):
+        """count_ops() agrees with op_nodes() after the remove_*_of() methods."""
+        qc = QuantumCircuit(3)
+        qc.h(0)
+        qc.cx(0, 1)
+        qc.y(2)
+        qc.x(1)
+        qc.z(1)
+
+        for method in (
+            "remove_ancestors_of",
+            "remove_descendants_of",
+            "remove_nonancestors_of",
+            "remove_nondescendants_of",
+        ):
+            with self.subTest(method):
+                dag = circuit_to_dag(qc)
+                cx = next(node for node in dag.op_nodes() if node.name == "cx")
+                getattr(dag, method)(cx)
+                self.assertEqual(dag.count_ops(), Counter(node.name for node in dag.op_nodes()))
+
     def test_front_layer(self):
         """The method dag.front_layer() returns first layer"""
         self.dag.apply_operation_back(HGate(), [self.qubit0], [])

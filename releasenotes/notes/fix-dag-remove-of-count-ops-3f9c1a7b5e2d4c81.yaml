@@ -1,0 +1,7 @@
+---
+fixes:
+  - |
+    Fixed :meth:`.DAGCircuit.count_ops` still counting the operations removed by
+    :meth:`~.DAGCircuit.remove_ancestors_of`, :meth:`~.DAGCircuit.remove_descendants_of`,
+    :meth:`~.DAGCircuit.remove_nonancestors_of` and
+    :meth:`~.DAGCircuit.remove_nondescendants_of`.
